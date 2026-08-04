@@ -32,17 +32,16 @@ touch controllers/hoots.js
 
 Add the following boilerplate to `controllers/hoots.js`.
 
-```jsx
+```js
 // controllers/hoots.js
 
-const express = require("express");
-const verifyToken = require("../middleware/verify-token.js");
-const Hoot = require("../models/hoot.js");
-const router = express.Router();
+const express = require("express")
+const Hoot = require("../models/hoot.js")
 
-// add routes here
 
-module.exports = router;
+// add functions here
+
+module.exports = {}
 ```
 
 In `server.js`, let's import the `hootsRouter` and add it to our `'/hoots'` route.
@@ -52,38 +51,8 @@ Add the following to `server.js`:
 ```jsx
 // server.js
 
-const hootsRouter = require("./controllers/hoots.js");
+const hootCtrl = require('./controllers/hoots')
 ```
-
-And mount the router:
-
-```jsx
-// server.js
-
-app.use("/hoots", hootsRouter);
-```
-
-## Define the route
-
-Next we'll define a route that listens for `POST` requests on `'/hoots'`:
-
-```
-POST /hoots
-```
-
-Add the following route to `controllers/hoots.js`:
-
-```jsx
-// controllers/hoots.js
-
-router.post("/", verifyToken, async (req, res) => {
-  // new route
-});
-```
-
-> 🏆 Adding `verifyToken` directly to this route guarantees its protection, independent of the order in which middleware is applied elsewhere in the application. This approach is the recommended method for handling authentication when securing routes individually.
-
-> 💡 In `server.js`, we set the base path for our `hootsRouter` as `/hoots`. This means that when defining the `router` above, we only need to specify the path as `/`. This path will automatically be appended to the base path `/hoots` defined in `server.js`.
 
 ## Code the Controller Function
 
@@ -108,19 +77,37 @@ Add the following to `controllers/hoots.js`:
 ```jsx
 // controllers/hoots.js
 
-router.post("/", verifyToken, async (req, res) => {
+const create = async (req, res) => {
   try {
-    req.body.author = req.user._id;
-    const hoot = await Hoot.create(req.body);
-    hoot._doc.author = req.user;
-    res.status(201).json(hoot);
+    req.body.author = req.user._id
+    const hoot = await Hoot.create(req.body)
+    hoot._doc.author = req.user
+    res.status(201).json(hoot)
   } catch (err) {
-    res.status(500).json({ err: err.message });
+    res.status(500).json({ err: err.message })
   }
-});
+}
+
+module.exports = {
+    create,
+}
 ```
 
 > 💡 When we use Mongoose's `create()` method, the new `hoot` is not just a regular JavaScript object—it’s a **Mongoose document**. This document includes an extra `_doc` property, which holds the actual data retrieved from MongoDB. Normally, we don’t need to worry about this, but since we’re updating the `author` property before sending the response, we’ll need to access the `hoot._doc` property to work with the actual data.
+>
+
+## Define the route
+
+Next we'll define a route that listens for `POST` requests on `'/hoots'` inside `server.js`:
+
+```js
+// server.js
+
+// Hoot Routes
+app.post('/hoots', verifyToken, hootCtrl.create)
+```
+
+> 🏆 Adding `verifyToken` directly to this route guarantees its protection, independent of the order in which middleware is applied elsewhere in the application. This approach is the recommended method for handling authentication when securing routes individually.
 
 ## Test the route in Postman
 
@@ -135,26 +122,26 @@ Recall that our `hootSchema` has the following data fields:
 ```js
 // models/hoot.js
 
-const hootSchema = new mongoose.Schema(
-  {
+const hootSchema = new mongoose.Schema({
     title: {
-      type: String,
-      required: true,
+        type: String,
+        required: true,
     },
     text: {
-      type: String,
-      required: true,
+        type: String,
+        required: true,
     },
     category: {
-      type: String,
-      required: true,
-      enum: ["News", "Sports", "Games", "Movies", "Music", "Television"],
+        type: String,
+        enum: ['News', 'Games', 'Music', 'Movies', 'Sports', 'Other'],
+        default: 'Other',
     },
-    author: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
+    author: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'User'
+    },
     comments: [commentSchema],
-  },
-  { timestamps: true }
-);
+}, {timestamps: true})
 ```
 
 In **Postman**, make a new `POST` request called **Create**.
