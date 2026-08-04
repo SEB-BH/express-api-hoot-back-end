@@ -28,14 +28,12 @@ Our route will listen for `GET` requests on `'/hoots'`:
 GET /hoots
 ```
 
-Inside `controllers/hoots.js`, add the following:
+Inside `server.js`, add the following:
 
 ```jsx
-// controllers/hoots.js
+// server.js
 
-router.get("/", verifyToken, async (req, res) => {
-  // new route
-});
+app.get('/hoots', verifyToken, hootCtrl.index)
 ```
 
 > ❗ A user needs to be logged in to view a list of hoots, so be sure to include the `verifyToken` middleware.
@@ -59,16 +57,16 @@ Add the following to `controllers/hoots.js`:
 ```jsx
 // controllers/hoots.js
 
-router.get("/", verifyToken, async (req, res) => {
+const index = async (req, res) => {
   try {
     const hoots = await Hoot.find({})
       .populate("author")
-      .sort({ createdAt: "desc" });
-    res.status(200).json(hoots);
+      .sort({ createdAt: "desc" })
+    res.status(200).json(hoots)
   } catch (err) {
-    res.status(500).json({ err: err.message });
+    res.status(500).json({ err: err.message })
   }
-});
+}
 ```
 
 ## Test the route in Postman
