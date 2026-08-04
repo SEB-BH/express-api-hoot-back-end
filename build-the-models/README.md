@@ -69,7 +69,7 @@ Next we'll define the schema, which will act as a blueprint for the shape of `ho
 Our `hootSchema` will consist of a `title` property, a `text` property, and a `category` property, all `required`, with a `type` of `String`. The `category` property will differ slightly from the others, here we will use `enum` to limit its allowed values to the following:
 
 ```js
-['News', 'Sports', 'Games', 'Movies', 'Music', 'Television']
+['News', 'Sports', 'Games', 'Movies', 'Music', 'Television', 'Other']
 ```
 
 The `hootSchema` will also have an `author` property, which will act as a reference to the `User` who created the `hoot`.
@@ -90,7 +90,7 @@ const hootSchema = new mongoose.Schema({
     },
     category: {
         type: String,
-        enum: ['News', 'Games', 'Music', 'Movies', 'Sports', 'Other'],
+        enum: ['News', 'Sports', 'Games', 'Movies', 'Music', 'Television', 'Other'],
         default: 'Other',
     },
     author: {
@@ -164,7 +164,7 @@ const hootSchema = new mongoose.Schema({
     },
     category: {
         type: String,
-        enum: ['News', 'Games', 'Music', 'Movies', 'Sports', 'Other'],
+        enum: ['News', 'Sports', 'Games', 'Movies', 'Music', 'Television', 'Other'],
         default: 'Other',
     },
     author: {
