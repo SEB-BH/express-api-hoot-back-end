@@ -28,14 +28,12 @@ Our route will listen for `PUT` requests on `'/hoots/:hootId'`:
 PUT /hoots/:hootId
 ```
 
-Add the following to `controllers/hoots.js`:
+Add the following to `server.js`:
 
 ```js
-// controllers/hoots.js
+// server.js
 
-router.put("/:hootId", verifyToken, async (req, res) => {
-  // add route
-});
+app.put('/hoots/:hootId', verifyToken, hootCtrl.update)
 ```
 
 > ❗ A user needs to be logged in to update a hoot, so be sure to include the `verifyToken` middleware.
@@ -67,14 +65,14 @@ Add the following to `controllers/hoots.js`:
 ```js
 // controllers/hoots.js
 
-router.put("/:hootId", verifyToken, async (req, res) => {
+const update = async (req, res) => {
   try {
     // Find the hoot:
-    const hoot = await Hoot.findById(req.params.hootId);
+    const hoot = await Hoot.findById(req.params.hootId)
 
     // Check permissions:
     if (!hoot.author.equals(req.user._id)) {
-      return res.status(403).send("You're not allowed to do that!");
+      return res.status(403).send("You're not allowed to do that!")
     }
 
     // Update hoot:
@@ -82,17 +80,17 @@ router.put("/:hootId", verifyToken, async (req, res) => {
       req.params.hootId,
       req.body,
       { new: true }
-    );
+    )
 
     // Append req.user to the author property:
-    updatedHoot._doc.author = req.user;
+    updatedHoot._doc.author = req.user
 
     // Issue JSON response:
-    res.status(200).json(updatedHoot);
+    res.status(200).json(updatedHoot)
   } catch (err) {
-    res.status(500).json({ err: err.message });
+    res.status(500).json({ err: err.message })
   }
-});
+}
 ```
 
 > 💡 As an extra layer of protection, we’ll use conditional rendering in our React app to limit access to this functionality so that only the author of a hoot can view the UI elements that allow editing.
