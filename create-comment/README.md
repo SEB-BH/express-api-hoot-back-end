@@ -19,6 +19,40 @@ We will be following these specs when building the route:
 - Success Response Body: A new comment object
 - Error Status Code: `500` Internal Server Error
 - Error Response Body: A JSON object with an error key and a message describing the error
+- 
+## Create a `commentsRouter`
+
+Before we can start writing the route and controller function, we'll need to create a `commentsRouter` and mount it to `server.js`.
+
+Run the following commands in your terminal:
+
+```bash
+touch controllers/comments.js
+```
+
+Add the following boilerplate to `controllers/comments.js`.
+
+```js
+// controllers/hoots.js
+
+const express = require("express")
+const Hoot = require("../models/hoot.js")
+
+
+// add functions here
+
+module.exports = {}
+```
+
+In `server.js`, let's import the comments controller.
+
+Add the following to `server.js`:
+
+```jsx
+// server.js
+
+const commentsCtrl = require('./controllers/comments')
+```
 
 ## Define the route
 
@@ -30,14 +64,13 @@ POST /hoots/:hootId/comments
 
 We'll need to include the `hootId` as a parameter here, so that the new comment can be added to the appropriate **parent document**.
 
-Add the following to `controllers/hoots.js`:
+Add the following to `server.js`:
 
 ```js
-// controllers/hoots.js
+// server.js
 
-router.post("/:hootId/comments", verifyToken, async (req, res) => {
-  // add route
-});
+// Comments Routes
+app.post('/hoots/:hootId/comments', verifyToken, commentsCtrl.create)
 ```
 
 > ❗ A user needs to be logged in to create a comment, so be sure to include the `verifyToken` middleware.
@@ -61,24 +94,28 @@ Add the following to `controllers/hoots.js`:
 ```js
 // controllers/hoots.js
 
-router.post("/:hootId/comments", verifyToken, async (req, res) => {
+const create = async (req, res) => {
   try {
-    req.body.author = req.user._id;
-    const hoot = await Hoot.findById(req.params.hootId);
-    hoot.comments.push(req.body);
-    await hoot.save();
+    req.body.author = req.user._id
+    const hoot = await Hoot.findById(req.params.hootId)
+    hoot.comments.push(req.body)
+    await hoot.save()
 
     // Find the newly created comment:
-    const newComment = hoot.comments[hoot.comments.length - 1];
+    const newComment = hoot.comments[hoot.comments.length - 1]
 
-    newComment._doc.author = req.user;
+    newComment._doc.author = req.user
 
     // Respond with the newComment:
-    res.status(201).json(newComment);
+    res.status(201).json(newComment)
   } catch (err) {
-    res.status(500).json({ err: err.message });
+    res.status(500).json({ err: err.message })
   }
-});
+}
+
+module.exports = {
+    create,
+}
 ```
 
 ## Test the route in Postman
@@ -113,23 +150,23 @@ A successful response will look like the following:
 
 ## Update `show` controller 
 
-Now that we added a route to create comments, we need to make a small change to our `show` controller function. In addition to populating the `author` of each hoot, we also want to populate the `author` of each comment in the `comments` array: 
+Now that we added a route to create comments, we need to make a small change to our `hootsCtrl.show` controller function. In addition to populating the `author` of each hoot, we also want to populate the `author` of each comment in the `comments` array: 
 
 ```js
 // controllers/hoots.js
 
-router.get('/:hootId', verifyToken, async (req, res) => {
+const show = async (req, res) => {
   try {
     // populate author of hoot and comments
     const hoot = await Hoot.findById(req.params.hootId).populate([
       'author',
       'comments.author',
-    ]);
-    res.status(200).json(hoot);
+    ])
+    res.status(200).json(hoot)
   } catch (err) {
-    res.status(500).json({ err: err.message });
+    res.status(500).json({ err: err.message })
   }
-});
+}
 ```
 
 Now, when the user hits this route, any comments inside of the comment array for the returned hoot will have their `author` property populated as well!
