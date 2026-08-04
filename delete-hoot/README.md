@@ -28,12 +28,10 @@ Our route will listen for `DELETE` requests on `'/hoots/:hootId'`:
 DELETE /hoots/:hootId
 ```
 
-Add the following to `controllers/hoots.js`:
+Add the following to `server.js`:
 
 ```jsx
-router.delete("/:hootId", verifyToken, async (req, res) => {
-  // add route
-});
+app.delete('/hoots/:hootId', verifyToken, hootCtrl.deleteHoot)
 ```
 
 > ❗ A user needs to be logged in to delete a hoot, so be sure to include the `verifyToken` middleware.
@@ -55,20 +53,20 @@ Finally, we issue a JSON response with the `deletedHoot` object.
 ```js
 // controllers/hoots.js
 
-router.delete("/:hootId", verifyToken, async (req, res) => {
+const deleteHoot = async (req, res) => {
   try {
-    const hoot = await Hoot.findById(req.params.hootId);
+    const hoot = await Hoot.findById(req.params.hootId)
 
     if (!hoot.author.equals(req.user._id)) {
-      return res.status(403).send("You're not allowed to do that!");
+      return res.status(403).send("You're not allowed to do that!")
     }
 
-    const deletedHoot = await Hoot.findByIdAndDelete(req.params.hootId);
-    res.status(200).json(deletedHoot);
+    const deletedHoot = await Hoot.findByIdAndDelete(req.params.hootId)
+    res.status(200).json(deletedHoot)
   } catch (err) {
-    res.status(500).json({ err: err.message });
+    res.status(500).json({ err: err.message })
   }
-});
+}
 ```
 
 > 💡 As an extra layer of protection, we’ll use conditional rendering in our React app to limit access to this functionality so that only the author of a hoot can view the UI element for deleting.
