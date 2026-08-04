@@ -16,26 +16,27 @@ Take a moment to review the existing `userSchema`, as we'll make use of the `Use
 ```js
 // models/user.js
 
-const mongoose = require('mongoose');
+const mongoose = require('mongoose')
 
 const userSchema = new mongoose.Schema({
     username: {
         type: String,
-        required: true
+        required: true,
     },
-    hashedPassword: {
+    password: {
         type: String,
-        required: true
+        required: true,
     },
-});
+}, {timestamps: true})
 
 userSchema.set('toJSON', {
     transform: (document, returnedObject) => {
-        delete returnedObject.hashedPassword;
+        delete returnedObject.password
     }
-});
+})
 
-module.exports = mongoose.model('User', userSchema);
+const User = mongoose.model('User', userSchema)
+module.exports = User
 ```
 
 Thanks to the `verifyToken` middleware function, all protected routes in our application will have access to an object representing the logged in `user`, through the `req` object. For our purposes, the most relevant properties on the `user` object will be its ObjectId (`_id`) and the `username`. Additionally, the `User` model will be ***referenced*** by `hoot` documents.
@@ -60,7 +61,7 @@ Before we're able to define our schema and model, we must first import the `mong
 ```js
 // models/hoot.js
 
-const mongoose = require('mongoose');
+const mongoose = require('mongoose')
 ```
 
 Next we'll define the schema, which will act as a blueprint for the shape of `hoot` data in our database.
@@ -78,25 +79,29 @@ Update `models/hoot.js` with the following:
 ```js
 // models/hoot.js
 
-const hootSchema = new mongoose.Schema(
-  {
+const hootSchema = new mongoose.Schema({
     title: {
-      type: String,
-      required: true,
+        type: String,
+        required: true,
     },
     text: {
-      type: String,
-      required: true,
+        type: String,
+        required: true,
     },
     category: {
-      type: String,
-      required: true,
-      enum: ['News', 'Sports', 'Games', 'Movies', 'Music', 'Television'],
+        type: String,
+        enum: ['News', 'Games', 'Music', 'Movies', 'Sports', 'Other'],
+        default: 'Other',
     },
-    author: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
-  },
-  { timestamps: true }
-);
+    image: {
+        url: String,
+        cloudinaryId: String,
+    },
+    author: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'User'
+    },
+}, {timestamps: true})
 ```
 
 > 💡 Notice this inclusion of `{ timestamps: true }`. This will give our `hoot` documents `createdAt` and `updatedAt` properties. We can use the `createdAt` property when we want to display the date a hoot post was made.
@@ -108,7 +113,7 @@ Now that we've defined our schema, we'll tell Mongoose to create a collection in
 ```js
 // models/hoot.js
 
-const Hoot = mongoose.model('Hoot', hootSchema);
+const Hoot = mongoose.model('Hoot', hootSchema)
 ```
 
 ## Export the model
@@ -118,7 +123,7 @@ Finally, we'll export the `Hoot` model so that the rest of our application has a
 ```js
 // models/hoot.js
 
-module.exports = Hoot;
+module.exports = Hoot
 ```
 
 ## Create the `commentSchema`
@@ -132,16 +137,17 @@ Add the following `commentSchema` to `models/hoot.js`, be sure to place it *abov
 ```js
 // models/hoot.js
 
-const commentSchema = new mongoose.Schema(
-  {
+const commentSchema = new mongoose.Schema({
     text: {
-      type: String,
-      required: true
+        type: String,
+        required: true
     },
-    author: { type: mongoose.Schema.Types.ObjectId, ref: 'User' }
-  },
-  { timestamps: true }
-);
+    author: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'User',
+        required: true,
+    },
+}, {timestamps: true})
 ```
 
 > 💡 We don't need to compile the `commentSchema` into a model, or export it, as it is embedded inside the parent `hootSchema`. As a result, any functionality related to the `comments` resource will need to go through the `Hoot` first.
@@ -151,24 +157,28 @@ Next we'll need to update the `hootSchema` with a `comments` property:
 ```js
 // models/hoot.js
 
-const hootSchema = new mongoose.Schema(
-  {
+const hootSchema = new mongoose.Schema({
     title: {
-      type: String,
-      required: true,
+        type: String,
+        required: true,
     },
     text: {
-      type: String,
-      required: true,
+        type: String,
+        required: true,
     },
     category: {
-      type: String,
-      required: true,
-      enum: ["News", "Sports", "Games", "Movies", "Music", "Television"],
+        type: String,
+        enum: ['News', 'Games', 'Music', 'Movies', 'Sports', 'Other'],
+        default: 'Other',
     },
-    author: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
-    comments: [commentSchema], // add here
-  },
-  { timestamps: true }
-);
+    image: {
+        url: String,
+        cloudinaryId: String,
+    },
+    author: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'User'
+    },
+    comments: [commentSchema],
+}, {timestamps: true})
 ```
