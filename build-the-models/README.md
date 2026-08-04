@@ -93,10 +93,6 @@ const hootSchema = new mongoose.Schema({
         enum: ['News', 'Games', 'Music', 'Movies', 'Sports', 'Other'],
         default: 'Other',
     },
-    image: {
-        url: String,
-        cloudinaryId: String,
-    },
     author: {
         type: mongoose.Schema.Types.ObjectId,
         ref: 'User'
@@ -170,10 +166,6 @@ const hootSchema = new mongoose.Schema({
         type: String,
         enum: ['News', 'Games', 'Music', 'Movies', 'Sports', 'Other'],
         default: 'Other',
-    },
-    image: {
-        url: String,
-        cloudinaryId: String,
     },
     author: {
         type: mongoose.Schema.Types.ObjectId,

@@ -9,22 +9,11 @@
 
 To get started, we'll use Postman and the existing Sign Up functionality provided by the auth template to add a new user to our database. 
 
-Before diving into Postman, let's take a moment to review a few relevant pieces of code for signing up a user.
 
-In `server.js`, you'll notice that the `authRouter` is mounted with a base path of `/auth`. This means all routes within `authRouter` will begin with `/auth`. This includes our `sign-up` and `sign-in` routes.
-
-```js
-// server.js
-
-app.use('/auth', authRouter);
-```
-
-Take note of the `/sign-up` route defined in `controllers/auth.js`:
+Take note of the `/sign-up` route defined in `server.js`:
 
 ```js
-// controllers/auth.js
-
-router.post('/sign-up', async (req, res) => {...});
+app.post('/auth/sign-up', authCtrl.signUp)
 ```
 
 As a result, with Postman we'll make requests to the following:

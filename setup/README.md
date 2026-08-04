@@ -72,12 +72,6 @@ Next, you will want to install all of the packages listed in `package.json`
 npm i
 ```
 
-Install the two familiar upload packages:
-
-```bash
-npm install multer cloudinary
-```
-
 ## Create your .env
 
 Run the following command in your terminal:
@@ -85,16 +79,13 @@ Run the following command in your terminal:
 ```bash
 touch .env
 ```
-Lastly, we want to add a `MONGODB_URI`, a `JWT_SECRET`, and `CLOUDINARY` credientials.
+Lastly, we want to add a `MONGODB_URI`, and a `JWT_SECRET`.
 
 Add the following secret keys to your application:
 
 ```text
 MONGODB_URI=mongodb+srv://<username>:<password>@sei-w0kys.azure.mongodb.net/hoot?retryWrites=true
 JWT_SECRET=supersecret
-CLOUDINARY_CLOUD_NAME=your_cloud_name
-CLOUDINARY_API_KEY=your_api_key
-CLOUDINARY_API_SECRET=your_api_secret
 ```
 
 > If you are unsure of where to obtain your MongoDB URI, please refer to the MongoDB Atlas Setup Lab.
