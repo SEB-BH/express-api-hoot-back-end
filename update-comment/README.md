@@ -28,14 +28,12 @@ Our route will listen for `PUT` requests on `/hoots/:hootId/comments/:commentId`
 PUT /hoots/:hootId/comments/:commentId
 ```
 
-Add the following to `controllers/hoots.js`:
+Add the following to `server.js`:
 
 ```js
-// controllers/hoots.js
+// server.js
 
-router.put("/:hootId/comments/:commentId", verifyToken, async (req, res) => {
-  // add route
-});
+app.put('/hoots/:hootId/comments/:commentId', verifyToken, commentsCtrl.update)
 ```
 
 > 🧠 This route might be seem intimidating at first. It requires both a `hootId` and a `commentId`, so that we can locate both the parent, and the child document within it.
@@ -55,25 +53,25 @@ Add the following to `controllers/hoots.js`:
 ```js
 // controllers/hoots.js
 
-router.put("/:hootId/comments/:commentId", verifyToken, async (req, res) => {
+const update = async (req, res) => {
   try {
-    const hoot = await Hoot.findById(req.params.hootId);
-    const comment = hoot.comments.id(req.params.commentId);
+    const hoot = await Hoot.findById(req.params.hootId)
+    const comment = hoot.comments.id(req.params.commentId)
 
     // ensures the current user is the author of the comment
     if (comment.author.toString() !== req.user._id) {
       return res
         .status(403)
-        .json({ message: "You are not authorized to edit this comment" });
+        .json({ message: "You are not authorized to edit this comment" })
     }
 
-    comment.text = req.body.text;
-    await hoot.save();
-    res.status(200).json({ message: "Comment updated successfully" });
+    comment.text = req.body.text
+    await hoot.save()
+    res.status(200).json({ message: "Comment updated successfully" })
   } catch (err) {
-    res.status(500).json({ err: err.message });
+    res.status(500).json({ err: err.message })
   }
-});
+}
 ```
 
 ## Test the route in Postman
