@@ -13,19 +13,15 @@ cd ~/code/ga/lectures
 
 ## Cloning the Auth boilerplate
 
-This lecture uses the [Express API JWT Auth Template](https://git.generalassemb.ly/modular-curriculum-all-courses/express-api-jwt-auth-template.git) as starter code. The template includes code to authenticate users with JWT tokens.
+This lecture uses the [Express API JWT Auth Template](https://github.com/SEB-14-Bahrain/jwt-authentication-in-express-apis-lecture-code) as starter code. The template includes code to authenticate users with JWT tokens.
 
-Navigate to the [Express API JWT Auth Template](https://git.generalassemb.ly/modular-curriculum-all-courses/express-api-jwt-auth-template.git) and clone the repository to your machine:
-
-```bash
-git clone https://git.generalassemb.ly/modular-curriculum-all-courses/express-api-jwt-auth-template.git
-```
-
-Once we have the repository on our machines, we can change the name of the directory to `'express-api-hoot-back-end'`:
+Navigate to the [Express API JWT Auth Template](https://github.com/SEB-14-Bahrain/jwt-authentication-in-express-apis-lecture-code) and clone the repository to your machine:
 
 ```bash
-mv express-api-jwt-auth-template express-api-hoot-back-end
+git clone https://github.com/SEB-14-Bahrain/jwt-authentication-in-express-apis-lecture-code.git express-api-hoot-back-end
 ```
+
+We should change the name of the directory to `'express-api-hoot-back-end'` if necessary.
 
 Next, `cd` into your renamed directory:
 
